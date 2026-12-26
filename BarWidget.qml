@@ -8,8 +8,12 @@ import "OverviewModel.js" as Model
 BarWidget {
   id: root
   moduleName: "moorgrove.vantage"
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  readonly property int resolvedBarSize: root.barSize > 0
+    ? root.barSize
+    : (root.vertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal)
+
+  implicitWidth: root.vertical ? root.resolvedBarSize : button.implicitWidth
+  implicitHeight: root.vertical ? button.implicitHeight : root.resolvedBarSize
 
   // Optional preview hooks for `omarchy agent look plugin --set ...`
   property bool previewOpen: false
@@ -88,7 +92,10 @@ BarWidget {
 
   BarIconButton {
     id: button
-    anchors.fill: parent
+    x: root.vertical ? 0 : (root.fixedEdge === "start" ? 0 : (root.fixedEdge === "end" ? root.width - width : (root.width - width) / 2))
+    y: !root.vertical ? 0 : (root.fixedEdge === "start" ? 0 : (root.fixedEdge === "end" ? root.height - height : (root.height - height) / 2))
+    width: root.vertical ? root.resolvedBarSize : implicitWidth
+    height: root.vertical ? implicitHeight : root.resolvedBarSize
     bar: root.bar
     text: "\u{F056E}"
     active: root.overviewOpen
