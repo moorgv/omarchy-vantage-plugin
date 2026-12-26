@@ -31,9 +31,15 @@ Drag and drop windows across workspaces, swap entire workspaces in one gesture, 
 
 ---
 
+## Dependencies
+
+No external packages are required beyond a standard Omarchy installation (`Hyprland` / `hyprctl`, `Quickshell`, `omarchy-shell`, and `omarchy-restart-hyprctl` when saving custom keybindings).
+
+---
+
 ## Install & Enable
 
-Once pushed to GitHub (`https://github.com/moorgv/omarchy-vantage-plugin`), install and enable directly with Omarchy:
+Install and enable directly with Omarchy:
 
 ```bash
 omarchy plugin install https://github.com/moorgv/omarchy-vantage-plugin.git --enable
@@ -45,6 +51,20 @@ omarchy plugin install https://github.com/moorgv/omarchy-vantage-plugin.git --en
 > omarchy plugin install https://github.com/moorgv/omarchy-vantage-plugin.git
 > omarchy plugin enable moorgrove.vantage --section left
 > ```
+
+---
+
+## Uninstall
+
+```bash
+omarchy plugin remove moorgrove.vantage
+```
+
+If you configured a custom keybinding, click **Clear** in Vantage Settings (`󰌌` or `Ctrl+,`) before uninstalling, or remove the `-- vantage:start` / `-- vantage:end` block from `~/.config/hypr/bindings.lua` and reload Hyprland:
+
+```bash
+omarchy-restart-hyprctl
+```
 
 ---
 
@@ -94,7 +114,7 @@ omarchy-shell moorgrove.vantage openDemo    # open with sample workspaces
 ## Static Preview
 
 <div align="center">
-  <img src="PREVIEW.png" alt="Vantage static screenshot showing 4 active workspaces" width="900" />
+  <img src="preview.png" alt="Vantage static screenshot showing 4 active workspaces" width="900" />
 </div>
 
 ---
