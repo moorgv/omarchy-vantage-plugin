@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "moorgrove.vantage",
+  "name": "Vantage",
+  "version": "1.0.0",
+  "author": "moorgrove",
+  "description": "Spatial live workspace and window overview with drag-and-drop for Omarchy",
+  "kinds": [
+    "overlay",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "overlay": "Overview.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Vantage Overview",
+    "description": "Toggle spatial workspace and window overview",
+    "category": "Compositor",
+    "allowMultiple": false,
+    "defaultSection": "left"
+  }
+}

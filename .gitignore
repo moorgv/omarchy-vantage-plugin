@@ -1,0 +1,12 @@
+tests/
+*.qslog
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+.env
+.env.*
