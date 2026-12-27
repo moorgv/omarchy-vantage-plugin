@@ -47,6 +47,7 @@
   "settings.saved": "Gemt & genindlæst",
   "settings.clear": "Ryd",
   "settings.cleared": "Genvej fjernet",
+  "settings.manualShortcutUntouched": "Manuel binding i bindings.lua blev ikke ændret",
   "settings.invalidCombo": "Vælg en modifikator + gyldig tast (eller F1–F12)",
   "settings.captured": "Fanget %1 — klik Gem & anvend",
   "settings.saveFailed": "Kunne ikke gemme: %1",

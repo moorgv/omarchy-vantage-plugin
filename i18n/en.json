@@ -47,6 +47,7 @@
   "settings.saved": "Saved & reloaded",
   "settings.clear": "Clear",
   "settings.cleared": "Shortcut removed",
+  "settings.manualShortcutUntouched": "Manual binding in bindings.lua left untouched",
   "settings.invalidCombo": "Add a modifier + valid key (or F1–F12)",
   "settings.captured": "Captured %1 — click Save & Apply",
   "settings.saveFailed": "Could not save: %1",

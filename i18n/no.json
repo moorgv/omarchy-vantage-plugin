@@ -47,6 +47,7 @@
   "settings.saved": "Lagret & lastet inn",
   "settings.clear": "Tøm",
   "settings.cleared": "Snarvei fjernet",
+  "settings.manualShortcutUntouched": "Manuell binding i bindings.lua ble ikke endret",
   "settings.invalidCombo": "Velg en modifikator + gyldig tast (eller F1–F12)",
   "settings.captured": "Fanget %1 — klikk Lagre & bruk",
   "settings.saveFailed": "Kunne ikke lagre: %1",

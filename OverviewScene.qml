@@ -122,6 +122,11 @@ Item {
     scene.settingsStatusError = false
   }
 
+  function notifyManualShortcutNotice() {
+    scene.settingsStatus = scene.t("settings.manualShortcutUntouched", "Manual binding in bindings.lua left untouched")
+    scene.settingsStatusError = false
+  }
+
   function notifySaveError(message) {
     scene.settingsStatus = scene.t("settings.saveFailed", "Could not save: %1").arg(String(message || "error"))
     scene.settingsStatusError = true

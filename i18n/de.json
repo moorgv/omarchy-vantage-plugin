@@ -47,6 +47,7 @@
   "settings.saved": "Gespeichert & neu geladen",
   "settings.clear": "Leeren",
   "settings.cleared": "Kürzel entfernt",
+  "settings.manualShortcutUntouched": "Manuelle Belegung in bindings.lua blieb unverändert",
   "settings.invalidCombo": "Modifikator + gültige Taste wählen (oder F1–F12)",
   "settings.captured": "Erfasst: %1 — auf Speichern klicken",
   "settings.saveFailed": "Speichern fehlgeschlagen: %1",

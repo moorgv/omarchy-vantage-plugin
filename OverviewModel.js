@@ -1418,7 +1418,7 @@ function qtKeyToHyprKey(qtKey, text, nativeScanCode) {
 
 function parseManagedKeybindInfo(luaText) {
   var text = String(luaText || "").replace(/\r\n?/g, "\n")
-  if (!text) return { combo: "", description: "", unbinds: [] }
+  if (!text) return { combo: "", description: "", unbinds: [], managed: false }
 
   var startRe = /^-- vantage:start[ \t]*$/m
   var endRe = /^-- vantage:end[ \t]*$/m
@@ -1438,12 +1438,13 @@ function parseManagedKeybindInfo(luaText) {
       return {
         combo: normalizeKeybindCombo(bm[1]),
         description: bm[2] ? sanitizePlainText(bm[2], 120) : "",
-        unbinds: unbinds
+        unbinds: unbinds,
+        managed: true
       }
     }
   }
 
-  // Fallback: detect any uncommented o.bind/o.rebind targeting moorgrove.vantage
+  // Fallback: detect any uncommented o.bind/o.rebind targeting moorgrove.vantage (read-only)
   var lines = text.split("\n")
   for (var i = 0; i < lines.length; i++) {
     var line = lines[i].trim()
@@ -1454,11 +1455,12 @@ function parseManagedKeybindInfo(luaText) {
       return {
         combo: normalizeKeybindCombo(lm[1]),
         description: lm[2] ? sanitizePlainText(lm[2], 120) : "",
-        unbinds: []
+        unbinds: [],
+        managed: false
       }
     }
   }
-  return { combo: "", description: "", unbinds: [] }
+  return { combo: "", description: "", unbinds: [], managed: false }
 }
 
 function parseManagedKeybind(luaText) {
@@ -1589,37 +1591,54 @@ function findKeybindConflicts(combo, binds, currentShortcut, currentDescription)
 }
 
 function updateBindingsLua(luaText, combo, extraUnbinds) {
-  var rawText = String(luaText || "").replace(/\r\n?/g, "\n")
+  var originalText = String(luaText || "")
+  var rawText = originalText.replace(/\r\n?/g, "\n")
   var trimmedCombo = String(combo === undefined || combo === null ? "" : combo).trim()
   var normalized = trimmedCombo ? normalizeKeybindCombo(trimmedCombo) : ""
   if (trimmedCombo && !normalized) return null
 
-  // Fail closed if managed markers are unbalanced or malformed
-  var starts = rawText.match(/^-- vantage:start[ \t]*$/gm) || []
-  var ends = rawText.match(/^-- vantage:end[ \t]*$/gm) || []
-  if (starts.length !== ends.length) return null
-  if (starts.length > 0) {
-    var firstStart = rawText.search(/^-- vantage:start[ \t]*$/m)
-    var firstEnd = rawText.search(/^-- vantage:end[ \t]*$/m)
-    if (firstEnd < firstStart) return null
-  }
-
-  // Strip managed block(s) using line-anchored markers
-  var blockRe = /\n?^-- vantage:start[ \t]*\n[\s\S]*?^-- vantage:end[ \t]*$\n?/gm
-  var cleaned = rawText.replace(blockRe, "\n")
-
-  // Strip standalone uncommented manual o.bind/o.rebind lines targeting moorgrove.vantage
-  var lines = cleaned.split("\n")
+  // Validate and strip ONLY Vantage's managed block(s); fail closed on unbalanced/nested markers.
+  // Never modify or delete hand-written user bindings outside -- vantage:start / -- vantage:end.
+  var allLines = rawText.split("\n")
   var kept = []
-  for (var i = 0; i < lines.length; i++) {
-    var line = lines[i]
-    var t = line.trim()
-    if (t && t.indexOf("--") !== 0 && t.indexOf("moorgrove.vantage") !== -1 && /^o\.(?:re)?bind\(/.test(t)) {
+  var inBlock = false
+  var hasManagedBlock = false
+  var skipSeamBlank = false
+  for (var i = 0; i < allLines.length; i++) {
+    var line = allLines[i]
+    if (/^-- vantage:start[ \t]*$/.test(line)) {
+      if (inBlock) return null
+      inBlock = true
+      hasManagedBlock = true
+      skipSeamBlank = false
       continue
+    }
+    if (/^-- vantage:end[ \t]*$/.test(line)) {
+      if (!inBlock) return null
+      inBlock = false
+      skipSeamBlank = true
+      continue
+    }
+    if (inBlock) continue
+    if (skipSeamBlank) {
+      skipSeamBlank = false
+      if (line === "" && (kept.length === 0 || kept[kept.length - 1] === "")) {
+        continue
+      }
     }
     kept.push(line)
   }
-  cleaned = kept.join("\n").replace(/\n{3,}/g, "\n\n").replace(/\s+$/, "")
+  if (inBlock) return null
+
+  // Clearing when no managed block exists is a strict no-op (preserve file verbatim)
+  if (!normalized && !hasManagedBlock) {
+    return originalText
+  }
+
+  while (kept.length > 0 && kept[kept.length - 1] === "") {
+    kept.pop()
+  }
+  var cleaned = kept.join("\n")
 
   if (!normalized) {
     return cleaned ? (cleaned + "\n") : ""

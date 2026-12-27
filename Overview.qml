@@ -22,6 +22,7 @@ Item {
   property bool inRecordSubmap: false
   property bool pendingBindingsReload: false
   property string pendingSavedCombo: ""
+  property string pendingSavedText: ""
   property var optimisticSnapshot: null
   readonly property var emptySnapshot: ({ monitors: [], workspaces: [], windows: [], blocks: ({}) })
   readonly property string homeDir: Quickshell.env("HOME")
@@ -86,10 +87,13 @@ Item {
     onSaved: {
       if (root.pendingBindingsReload) {
         var saved = root.pendingSavedCombo
+        var savedText = root.pendingSavedText
         root.pendingBindingsReload = false
         root.pendingSavedCombo = ""
-        root.currentShortcut = saved
-        root.currentShortcutDescription = saved ? "Vantage overview" : ""
+        root.pendingSavedText = ""
+        var info = Model.parseManagedKeybindInfo(savedText)
+        root.currentShortcut = info.combo
+        root.currentShortcutDescription = info.description
         Util.execArgv(["omarchy-restart-hyprctl"])
         scene.notifySaveSuccess(saved)
       }
@@ -97,6 +101,7 @@ Item {
     onSaveFailed: function(err) {
       root.pendingBindingsReload = false
       root.pendingSavedCombo = ""
+      root.pendingSavedText = ""
       console.warn("Vantage bindings.lua save failed: " + err)
       scene.notifySaveError(String(err))
     }
@@ -191,16 +196,24 @@ Item {
       scene.notifySaveError("invalid markers or combo")
       return
     }
-    // If file already holds identical text, skip unnecessary reload on clear
+    // If file already holds identical text, skip unnecessary write/reload
     if (baseText === updated) {
-      root.currentShortcut = normalized
-      root.currentShortcutDescription = normalized ? "Vantage overview" : ""
-      if (normalized) Util.execArgv(["omarchy-restart-hyprctl"])
-      scene.notifySaveSuccess(normalized)
+      var existing = Model.parseManagedKeybindInfo(baseText)
+      root.currentShortcut = existing.combo
+      root.currentShortcutDescription = existing.description
+      if (normalized) {
+        Util.execArgv(["omarchy-restart-hyprctl"])
+        scene.notifySaveSuccess(normalized)
+      } else if (existing.combo && !existing.managed) {
+        scene.notifyManualShortcutNotice()
+      } else {
+        scene.notifySaveSuccess("")
+      }
       return
     }
     root.pendingBindingsReload = true
     root.pendingSavedCombo = normalized
+    root.pendingSavedText = updated
     bindingsFile.setText(updated)
   }
 

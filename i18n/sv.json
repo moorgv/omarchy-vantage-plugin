@@ -47,6 +47,7 @@
   "settings.saved": "Sparat & omladdat",
   "settings.clear": "Rensa",
   "settings.cleared": "Kortkommando borttaget",
+  "settings.manualShortcutUntouched": "Manuell bindning i bindings.lua lämnades orörd",
   "settings.invalidCombo": "Välj en modifierare + giltig tangent (eller F1–F12)",
   "settings.captured": "Fångade %1 — klicka Spara & aktivera",
   "settings.saveFailed": "Kunde inte spara: %1",
